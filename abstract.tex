@@ -1,5 +1,39 @@
-\begin{abstract}
+\section{Microthesis}
 
-TODO
+% independent variables
+%   - What are the techniques?
+%   - Do I answer obvious questions the reader may have?
+%   - 
 
-\end{abstract}
+We present \emph{SDcloudFS}, a new file system library for enabling
+edge-processing capabilities on SDcloud.
+%
+The key abstraction in SDcloudFS is the notion of a \emph{view},
+which is a copy-on-write snapshot of a collection of files and directories at 
+a point in time. SDtasks (edge-processing tasks running on SDcloud) can 
+register a view, and do computation on a logically unchanging file system, even 
+as the sensor is updating those same files and directories simultaneously. % The obvious question: How does the SDtask become aware of these updates?
+%
+To process new sensor data, SDcloudFS provides atomic view changes, where each view change
+is coupled with a \emph{view change summary} describing what has changed. % Another obvious question: What do SDtasks do with the computed data?
+%
+Finally, with the understanding that SDtasks need to output their data somewhere,
+SDcloudFS provides a reliable, priority-based messaging API so that computed 
+results reach a cloud server with varying timeliness guarantees.
+
+
+% dependent variables
+%   - What is enabled by this approach?
+%   - What are the quantitative and qualitative benefits of the approach?
+%   - 
+These techniques provide an expressive and convenient set of APIs
+that enable edge-processing tasks such as anomaly detection, 
+compression, and tiny ML. 
+% Question: How would this work with such little memory?
+Under the assumption that most sensor workloads are append-only, SDcloudFS
+can support multiple concurrent views for arbitrary amounts of time. This 
+support falters as the rate of modify-in-place sensor updates increases,
+due to the limited memory available.
+%
+Finally, our logical snapshot mechanism retains SD protocol bounds with 
+high probability, and always retains crash consistency.
