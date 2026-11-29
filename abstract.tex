@@ -5,8 +5,8 @@
 %   - Do I answer obvious questions the reader may have?
 %   - 
 
-We present \emph{SDcloudFS}, a new file system library for enabling
-edge-processing capabilities on SDcloud.
+We present \emph{SDcloudFS}, a new file system library for
+edge processing on SDcloud.
 %
 The key abstraction in SDcloudFS is the notion of a \emph{view},
 which is a copy-on-write snapshot of a collection of files and directories at 
@@ -17,15 +17,14 @@ as the sensor is updating those same files and directories simultaneously. % The
 To process new sensor data, SDcloudFS provides atomic view changes, where each view change
 is coupled with a \emph{view change summary} describing what has changed. % Another obvious question: What do SDtasks do with the computed data?
 %
-Finally, with the understanding that SDtasks need to output their data somewhere,
+Finally, with the understanding that SDtasks need to output their results somewhere,
 SDcloudFS provides a reliable, priority-based messaging API so that computed 
-results reach a cloud server with varying timeliness guarantees.
+results can reach a cloud server with varying timeliness guarantees.
 
 
 % dependent variables
 %   - What is enabled by this approach?
 %   - What are the quantitative and qualitative benefits of the approach?
-%   - 
 These techniques provide an expressive and convenient set of APIs
 that enable edge-processing tasks such as anomaly detection, 
 compression, and tiny ML. 
@@ -36,4 +35,5 @@ support falters as the rate of modify-in-place sensor updates increases,
 due to the limited memory available.
 %
 Finally, our logical snapshot mechanism retains SD protocol bounds with 
-high probability, and always retains crash consistency.
+high probability, and retains the same level of crash consistency as a
+traditional SD card.
