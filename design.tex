@@ -1,5 +1,40 @@
 \section{Design}
+This section presents the programming model for edge-processing tasks,
+and provides a few examples of useful tasks that were implemented.
 
+\subsection{Programming Model}
+TODO
+% Describe task model 
+%   - Infinitely running computation that accesses files and dirs
+%   - Does computation on the data, outputs it somewhere, 
+%     then waits for changes in the data
+%   - Multiple tasks can run concurrently
+%   - They cannot directly modify files and directories
+% Describe how view_register is used
+%   - One or more files or directories
+%   - File views snapshot the specific file
+%   - TODO: Directory view snapshots the directory, and implicitly all files within
+%           (but doesn't snapshot any subdirectories)
+% Describe how a common subset of UNIX APIs are supported:
+%   - view_fread/view_fseek on files, view_readdir/view_seekdir on directories 
+% Describe view_wait()
+%   - View Change Summary:
+%     > For directory view: A bitmap indicating which original directory entries
+%       changed, alongside a length field indicating the # of new entries
+%     > For file view: A bitmap indicating which original blocks changed,
+%       alongside a length field indicating the # of new blocks
+% Describe view_release()
+%  - Basically the same as view_wait(), but doesn't return any new view or summary
+% Describe view_output()
+%  - TODO: This is the thing that provides network access
+
+\subsection{Examples}
+
+\subsubsection{Anomaly Detection}
 TODO
 
+\subsubsection{Compression}
+TODO
+% Show listing using the APIs, directory snapshot (which snapshots all the files),
+% finding 
 

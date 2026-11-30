@@ -1,4 +1,4 @@
-paper.pdf: paper.tex abstract.tex
+paper.pdf: paper.tex abstract.tex design.tex architecture.tex evaluation.tex
 	pdflatex paper
 # 	bibtex paper
 # 	pdflatex paper
