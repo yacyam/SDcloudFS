@@ -1,6 +1,33 @@
 \documentclass[twocolumn,11pt]{article}
 
 \usepackage{times}
+\usepackage{listings}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{xcolor}
+
+\lstset{
+  language=C,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape\color{black!65},
+  stringstyle=\color{black!80},
+  numberstyle=\tiny\color{black!50},
+  numbers=left,
+  numbersep=8pt,
+  % backgroundcolor=\color{black!4},
+  % frame=tb,
+  % rulecolor=\color{black!40},
+  % framerule=0.6pt,
+  breaklines=true,
+  breakatwhitespace=true,
+  keepspaces=true,
+  showstringspaces=false,
+  tabsize=4,
+  captionpos=b,
+  emph={view_register, view_seek, view_read, view_wait, view_send}, 
+  emphstyle=\bfseries\color{red}
+}
 
 \usepackage[hidelinks]{hyperref}
 \renewcommand{\sectionautorefname}{Section}

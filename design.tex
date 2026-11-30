@@ -33,8 +33,60 @@ TODO
 \subsubsection{Anomaly Detection}
 TODO
 
+\begin{figure*}
+  \centering
+\begin{lstlisting}[language=C]
+int task_main() {
+  ewma_t ewma; 
+  ewma_init(&ewma);
+  
+  view_t *v = view_register("/samples/log.txt");
+  uint nbytes_read_total = 0;
+  char buf[BUF_SIZE];
+  for (;;) {
+    // seek to after the last parsed float
+    view_seek(v, 0, nbytes_read_total);
+
+    int n;
+    while ((n = view_read(v, 0, buf, sizeof(buf))) > 0) {
+
+      // parse every float (that ends in a newline) in the buffer
+      int i = 0, j = 0;
+      for (;;) {
+
+        // get the indices for a single new float
+        while (j < n && buf[j] != '\n') { j++; };
+        if (j >= n) { break; }
+        buf[j] = '\0';
+
+        // parse the new float and do EWMA logic
+        double data_point = atof(&buf[i]);
+        if (ewma_is_anomaly(&ewma, data_point)) {
+          view_send(&buf[i], PRIO_HIGH);
+        }
+        ewma_step(&ewma, data_point);
+        
+        // move indices to begin parsing next float
+        j++;
+        i = j;
+      }
+      nbytes_read_total += i;
+      if (i < n) break; // last float in buf[] couldn't be parsed
+    }
+
+    // sleep for 1 min, and ignore the summary
+    view_wait(v, ONE_MINUTE_IN_MS);
+  }
+}
+\end{lstlisting}
+
+\caption{Sample Code for Exponential Weighted Moving Average (EWMA)}
+\end{figure*}
+
 \subsubsection{Compression}
 TODO
 % Show listing using the APIs, directory snapshot (which snapshots all the files),
 % finding 
 
+\subsubsection{Tiny ML (Linear Regression)}
+TODO
