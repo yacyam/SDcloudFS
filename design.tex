@@ -3,20 +3,76 @@ This section presents the programming model for edge-processing tasks,
 and provides a few examples of useful tasks that were implemented.
 
 \subsection{Programming Model}
-TODO
-% Describe task model 
-%   - Infinitely running computation that accesses files and dirs
-%   - Does computation on the data, outputs it somewhere, 
-%     then waits for changes in the data
-%   - Multiple tasks can run concurrently
-%   - They cannot directly modify files and directories
-% Describe how view_register is used
-%   - One or more files or directories
-%   - File views snapshot the specific file
-%   - TODO: Directory view snapshots the directory, and implicitly all files within
-%           (but doesn't snapshot any subdirectories)
-% Describe how a common subset of UNIX APIs are supported:
-%   - view_fread/view_fseek on files, view_readdir/view_seekdir on directories 
+\textbf{Task Model:} An SDtask is an infinitely running computation that
+accesses files and directories, does computation on the data, outputs the 
+results over a network, then waits for changes in data.
+%
+Multiple SDtasks can run concurrently, and the total amount that can run 
+simultaneously is determined by the memory requirements of each task.
+%
+SDtasks are provided a read-only file system.
+%
+We assume that SDtask developers are aware of the file and directory names 
+created by the sensor, and the format of the data written by the sensor.
+This assumption is based on the intuition that SDtask developers were
+previously retrieving and parsing data outputted by the sensor.
+
+\textbf{Task API:} Table \ref{tab:APISummary} highlights the set of APIs
+that SDtasks can use.
+%
+\begin{table*}[tp]
+  \centering
+  \footnotesize
+  \begin{tabularx}{\textwidth}{|p{6cm}|X|}
+    \hline
+    \textbf{Name} & \textbf{Description} \\
+    \hline
+    \texttt{view\_register(char *path0, char *path1, ...)} 
+    & 
+    Takes a snapshot over a collection of files and directories
+    specified by each path, and returns a view object. File snapshots preserve 
+    the contents of a file, and directory snapshots preserve the contents of a 
+    directory and all files within (but not subdirectories).
+    \\
+    \hline
+    \texttt{view\_read(...)/view\_seek(...)}
+    & 
+    Identical to POSIX APIs, except the file descriptor is replaced
+    by a view object + index (to locate a file inside the view object). 
+    \\
+    \hline
+    \texttt{view\_readdir(...)/view\_seekdir(...)}
+    & 
+    TODO (figure out directory APIs)
+    \\
+    \hline
+    \texttt{view\_send(char *data, uint nbytes, prio\_t prio)}
+    & 
+    Non-blocking call which places the data into a system buffer. 
+    The priority dictates how often the system attempts to transmit the data.
+    \\
+    \hline
+    \texttt{view\_release(view\_t *v)}
+    & 
+    Releases the system memory and storage space for the view. \\
+    \hline
+    \texttt{view\_wait(view\_t *v, uint ms)}
+    & 
+    Blocking call which sleeps for at least \texttt{ms} milliseconds, does an 
+    in-place update of the current view's snapshot to include new data,
+    then returns a summary object summarizing the changes for each path in
+    the view.
+    TODO. % describe file summary, and dir summary
+    \\
+    \hline
+  \end{tabularx}
+  \caption{Summary of the SDcloudFS APIs and their effects.}
+  \label{tab:APISummary}
+\end{table*}
+
+
+
+
 % Describe view_wait()
 %   - View Change Summary:
 %     > For directory view: A bitmap indicating which original directory entries
@@ -31,7 +87,6 @@ TODO
 \subsection{Examples}
 
 \subsubsection{Anomaly Detection}
-TODO
 
 \begin{figure*}
   \centering
@@ -62,7 +117,7 @@ int task_main() {
         // parse the new float and do EWMA logic
         double data_point = atof(&buf[i]);
         if (ewma_is_anomaly(&ewma, data_point)) {
-          view_send(&buf[i], PRIO_HIGH);
+          view_send(&buf[i], j - i + 1, PRIO_HIGH);
         }
         ewma_step(&ewma, data_point);
         
